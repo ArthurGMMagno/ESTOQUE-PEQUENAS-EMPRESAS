@@ -67,7 +67,7 @@ function mostrarProdutos() {
 
     tabela.innerHTML = "";
 
-    produtos.forEach((produto) => {
+    produtos.forEach((produto, index) => {
 
         const linha = document.createElement("tr");
 
@@ -79,6 +79,8 @@ function mostrarProdutos() {
                 style: "currency",
                 currency: "BRL"
             })}</td>
+            <td><button type="button" onclick="abrirModal(${index})">Editar</button>
+            <button type="button" onclick="excluirProduto(${index})">Excluir</button> </td>
         `;
 
         tabela.appendChild(linha);
@@ -86,6 +88,68 @@ function mostrarProdutos() {
 
     atualizarIndicadores();
 }
+
+function abrirModal(index) {
+    const produto = produtos[index];
+
+    document.getElementById("edit-index").value = index;
+    document.getElementById("edit-nome").value = produto.nome;
+    document.getElementById("edit-categoria").value = produto.categoria;
+    document.getElementById("edit-quantidade").value = produto.quantidade;
+    document.getElementById("edit-preco").value = produto.preco;
+
+    document.getElementById("modal-editar").style.display = "flex";
+}
+
+function fecharModal() {
+    document.getElementById("modal-editar").style.display = "none";
+}
+
+function salvarEdicao() {
+    const index = Number(document.getElementById("edit-index").value);
+    const nome = document.getElementById("edit-nome").value.trim();
+    const categoria = document.getElementById("edit-categoria").value;
+    const quantidade = Number(document.getElementById("edit-quantidade").value);
+    const preco = Number(document.getElementById("edit-preco").value);
+
+    if (nome === "" || categoria === "" ||
+        quantidade < 0 || preco < 0 ||
+        !Number.isFinite(quantidade) ||
+        !Number.isFinite(preco)) {
+
+        alert("Preencha os campos corretamente!");
+        return;
+    }
+
+    produtos[index] = {
+        nome: nome,
+        categoria: categoria,
+        quantidade: quantidade,
+        preco: preco
+    };
+
+    totalMovimentacoes++;
+
+    salvarDados();
+    mostrarProdutos();
+    fecharModal();
+}
+
+function excluirProduto(index) {
+    const nomeProduto = produtos[index].nome;
+    const confirmar = confirm(`Deseja realmente excluir "${nomeProduto}"?`);
+
+    if (!confirmar) {
+        return;
+    }
+
+    produtos.splice(index, 1);
+    totalMovimentacoes++;
+
+    salvarDados();
+    mostrarProdutos(); 
+}
+
 
 // CADASTRAR PRODUTOS
 formulario.addEventListener("submit", function(event) {
